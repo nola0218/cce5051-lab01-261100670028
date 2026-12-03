@@ -44,7 +44,10 @@ Both branches modified the same line differently, so Git could not automatically
 **What `git merge --abort` restored and why it was safe:** 
 git merge --abort cancelled the ongoing merge and restored the repository to its state before the merge started. It removed the conflict markers and returned the working tree and index to their pre-merge state. It was safe because there were no uncommitted changes before starting the merge, so no independent work was at risk of being lost.
 The team agreed to use the following line:
+
 Lead: Asha (co-lead: Ravi)
+
+
 I manually edited team.md to include the agreed line and removed all conflict markers. I then used git add team.md to mark the conflict as resolved and git commit to complete the merge.
 
 ## Exercise 2 · Multi-file conflicts
@@ -52,21 +55,76 @@ I manually edited team.md to include the agreed line and removed all conflict ma
 **The `inventory.py` conflict as Git showed it:**
 
 ```text
-TODO
+<<<<<<< HEAD
+def total_value(items, discount_pct=0):
+    """Return the total value of (price, qty) items after a percentage discount."""
+    subtotal = sum(line_total(p, q) for p, q in items)
+    return round(subtotal * (100 - discount_pct) / 100, 2)
+||||||| 4920ff2
+def total_value(items):
+    """Return the total value of (price, qty) items."""
+    return sum(line_total(p, q) for p, q in items)
+=======
+def total_value(items, tax_pct=0):
+    """Return the total value of (price, qty) items including sales tax."""
+    subtotal = sum(line_total(p, q) for p, q in items)
+    return round(subtotal * (100 + tax_pct) / 100, 2)
+>>>>>>> feature/tax
 ```
 
 **My final `total_value`:**
 
 ```python
-TODO
+def total_value(items, discount_pct=0, tax_pct=0):
+    """Return the inventory value after discount and sales tax."""
+    subtotal = sum(line_total(p, q) for p, q in items)
+
+    discounted_total = subtotal * (100 - discount_pct) / 100
+
+    final_total = discounted_total * (100 + tax_pct) / 100
+
+    return round(final_total, 2)
 ```
 
-**Why side-picking would have been wrong for `config.ini`:** TODO
+**Why side-picking would have been wrong for `config.ini`:** 
+Side-picking would have caused data from one branch to be lost. The main
+branch had currency = INR and low_stock_threshold = 5, while the feature/tax
+branch had currency = EUR and low_stock_threshold = 3.
+
+Choosing the entire main version would have discarded the updated stock
+threshold of 3. Choosing the entire feature/tax version would have replaced
+the required currency INR with EUR.
+
+Therefore, I manually combined the required values by retaining
+currency = INR from main and taking low_stock_threshold = 3 from
+feature/tax.
 
 **`git lg` after the merge and `./scripts/check.sh ex02`:**
 
 ```text
-TODO
+msis@worker:~/cce5051-lab01-sandbox/ex02-multi-conflict$ git lg
+*   f8bd13b (HEAD -> main) Merge branch 'feature/tax'
+|\  
+| * a1b1c94 (feature/tax) Add sales tax support
+* | 7991d1f Add percentage discount support
+|/  
+* 4920ff2 Initial inventory module
+
+
+msis@worker:~/cce5051-lab01-sandbox/ex02-multi-conflict$ cd "$LAB"
+./scripts/check.sh ex02
+== ex02 · multi-file conflicts
+  [PASS] main tip is a merge of feature/tax
+  [PASS] no conflict markers on main
+  [FAIL] no merge in progress and working tree clean
+  [PASS] test_inventory.py passes
+  [PASS] both test_discount and test_tax kept
+  [PASS] discount AND tax both applied (100, -10%, +18% = 106.2)
+  [PASS] config.ini: currency = INR (main) and threshold = 3 (tax team)
+  [PASS] README keeps both the Discounts and Tax sections
+
+Result: 7 passed, 1 failed  (git 2.56.0)
+
 ```
 
 ## Exercise 3 · Rebase with repeated conflicts
