@@ -7,11 +7,11 @@ How to fill this in
 - "What happened and why" must be in your own words: 2–5 sentences that explain, not describe.
 -->
 
-- **Name:** TODO
-- **ID:** TODO
-- **Repository:** TODO  <!-- e.g. https://github.com/<user>/cce5051-lab01-<id> -->
-- **Final commit:** TODO  <!-- `git log -1 --format=%H` of your last commit -->
-- **Git version:** TODO  <!-- `git --version` on the lab machine -->
+- **Name:** Nola Daisy Thomas
+- **ID:** 261100670028
+- **Repository:** https://github.com/nola0218/cce5051-lab01-261100670028.git  <!-- e.g. https://github.com/<user>/cce5051-lab01-<id> -->
+- **Final commit:** 0b6089ac58bb2b89dd3275b6814c8b1a107f706c  <!-- `git log -1 --format=%H` of your last commit -->
+- **Git version:** git version 2.56.0  <!-- `git --version` on the lab machine -->
 
 ---
 
@@ -20,12 +20,32 @@ How to fill this in
 **Conflicted `team.md` (with diff3 markers):**
 
 ```text
-TODO
+# Team
+
+<<<<<<< HEAD
+Lead: Ravi
+||||||| b249f9c
+Lead: TBD
+=======
+Lead: Asha
+>>>>>>> feature/lead
+Repo: cce5051
 ```
 
-**What base / ours / theirs represented here:** TODO
+**What base / ours / theirs represented here:** 
+Base: The original version from the common ancestor commit. It contained Lead: TBD.
 
-**What `git merge --abort` restored and why it was safe:** TODO
+Ours: The version in the current branch (main), where Ravi was assigned as the lead.
+
+Theirs: The version in the incoming branch (feature/lead), where Asha was assigned as the lead.
+
+Both branches modified the same line differently, so Git could not automatically decide which version to keep and reported a merge conflict.
+
+**What `git merge --abort` restored and why it was safe:** 
+git merge --abort cancelled the ongoing merge and restored the repository to its state before the merge started. It removed the conflict markers and returned the working tree and index to their pre-merge state. It was safe because there were no uncommitted changes before starting the merge, so no independent work was at risk of being lost.
+The team agreed to use the following line:
+Lead: Asha (co-lead: Ravi)
+I manually edited team.md to include the agreed line and removed all conflict markers. I then used git add team.md to mark the conflict as resolved and git commit to complete the merge.
 
 ## Exercise 2 · Multi-file conflicts
 
